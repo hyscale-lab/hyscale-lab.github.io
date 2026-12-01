@@ -3,4 +3,4 @@
 # (bibtexparser.bibdatabase), which bibtexparser 2.0 removed, so keep it below 2.
 scholarly==1.7.11
 bibtexparser>=1.4.4,<2
-pyyaml>=6.0.3
+pyyaml>=6.0.4
