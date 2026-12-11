@@ -34,6 +34,7 @@ let s = 800 / side
 out = out.applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: s, kCIInputAspectRatioKey: 1])
 out = out.cropped(to: CGRect(x: 0, y: 0, width: 800, height: 800))
 
+out = out.settingProperties([:])  // drop camera EXIF/GPS from the source photo
 let ctx = CIContext()
 let cs = CGColorSpace(name: CGColorSpace.sRGB)!
 try ctx.writeJPEGRepresentation(of: out, to: outURL, colorSpace: cs,

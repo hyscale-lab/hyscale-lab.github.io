@@ -141,13 +141,13 @@
   name: Yan Chen
   from: Beihang University
   stints:
-    - { role: exchange-phd, start: 2025 }
+    - { role: exchange-phd, start: 2025, end: 2026 }
 
 - id: lakshitha-kakumani
   name: Lakshitha Kakumani
   from: IIT Madras
   stints:
-    - { role: intern, start: 2025 }
+    - { role: intern, start: 2025, end: 2025 }
 
 - id: vlad-pandelea
   name: Vlad Pandelea
