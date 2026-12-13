@@ -105,6 +105,10 @@
 - id: hongrui-liu
   name: Hongrui Liu
   from: Beihang University
+  links:
+    github: https://github.com/lhr-30
+    linkedin: https://www.linkedin.com/in/hongrui-liu-728136294/
+    email: 1176380032@qq.com
   stints:
     - { role: phd, start: 2024 }
 
