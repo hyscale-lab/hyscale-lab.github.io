@@ -1,22 +1,22 @@
 metadata:
   h_index: 15
-  last_updated: '2026-12-11'
-  total_citations: 1603
+  last_updated: '2026-12-18'
+  total_citations: 1647
 papers:
   cZ9jA9oAAAAJ:-f6ydRqryjwC:
-    citations: 2
-    title: 'When Cache Pressure Becomes a Trap: Metastability in Agent Serving'
+    citations: 5
+    title: 'When cache pressure becomes a trap: Metastability in agent serving'
     year: '2026'
   cZ9jA9oAAAAJ:2osOgNQ5qMEC:
-    citations: 187
+    citations: 191
     title: The Mondrian data engine
     year: '2017'
   cZ9jA9oAAAAJ:4DMP91E08xMC:
-    citations: 5
+    citations: 6
     title: 'MemTrust: A Zero-Trust Architecture for Unified AI Memory System'
     year: '2026'
   cZ9jA9oAAAAJ:4TOpqqG69KYC:
-    citations: 6
+    citations: 7
     title: 'The High Cost of Keeping Warm: Characterizing Overhead in Serverless Autoscaling Policies'
     year: '2025'
   cZ9jA9oAAAAJ:7PzlFSSx8tAC:
@@ -27,6 +27,10 @@ papers:
     citations: 6
     title: Melding the serverless control plane with the conventional cluster manager for speed and resource efficiency
     year: '2025'
+  cZ9jA9oAAAAJ:HDshCWvjkbEC:
+    citations: 0
+    title: 'Pylon: Exploiting Video Codec Structure for Efficient Agentic Video Analytics'
+    year: '2026'
   cZ9jA9oAAAAJ:IWHjjKOFINEC:
     citations: 0
     title: 'Spotlight: Synergizing Seed Exploration and Spot GPUs for DiT RL Post-Training'
@@ -36,7 +40,7 @@ papers:
     title: Algorithm/architecture co-design for near-memory processing
     year: '2018'
   cZ9jA9oAAAAJ:L8Ckcad2t8MC:
-    citations: 7
+    citations: 8
     title: 'Codecsight: Leveraging video codec signals for efficient streaming vlm inference'
     year: '2026'
   cZ9jA9oAAAAJ:LkGwnXOMwfcC:
@@ -44,7 +48,7 @@ papers:
     title: Analyzing tail latency in serverless clouds with STeLLAR
     year: '2021'
   cZ9jA9oAAAAJ:M3ejUd6NZC8C:
-    citations: 19
+    citations: 20
     title: 'Slim-SC: Thought pruning for efficient scaling with self-consistency'
     year: '2025'
   cZ9jA9oAAAAJ:MXK_kJrjxJIC:
@@ -84,7 +88,7 @@ papers:
     title: 'Manage the Workloads not the Cluster: Designing a Control Plane for Large-Scale AI Clusters'
     year: '2025'
   cZ9jA9oAAAAJ:YsMSGLbcyi4C:
-    citations: 122
+    citations: 124
     title: Prefetched address translation
     year: '2019'
   cZ9jA9oAAAAJ:ZeXyd9-uunAC:
@@ -92,17 +96,17 @@ papers:
     title: 'FASER: Fine-Grained Phase Management for Speculative Decoding in Dynamic LLM Serving'
     year: '2026'
   cZ9jA9oAAAAJ:Zph67rFs4hoC:
-    citations: 482
+    citations: 503
     title: 'ServerlessLLM: Low-latency serverless inference for large language models'
     year: '2024'
   cZ9jA9oAAAAJ:_FxGoFyzp5QC:
-    citations: 390
+    citations: 395
     title: Benchmarking, analysis, and optimization of serverless function snapshots
     year: '2021'
   cZ9jA9oAAAAJ:aqlVkmm33-oC:
-    citations: 20
+    citations: 22
     title: 'TokenScale: Timely and accurate autoscaling for disaggregated LLM serving with token velocity'
-    year: '2025'
+    year: '2026'
   cZ9jA9oAAAAJ:hC7cP41nSMkC:
     citations: 0
     title: 'SnapShare: Isolation-Preserving Deduplication for Serverless Snapshots'
@@ -112,11 +116,11 @@ papers:
     title: Reducing Inference Cost of Coding Agents with Timeout Cascades
     year: '2026'
   cZ9jA9oAAAAJ:mB3voiENLucC:
-    citations: 0
+    citations: 1
     title: 'Contexture: Runtime Context Eviction for High-Throughput Agent Serving'
     year: '2026'
   cZ9jA9oAAAAJ:qUcmZB5y_30C:
-    citations: 6
+    citations: 7
     title: Rethinking ai cloud infrastructure for agentic serving systems with the aries experimentation framework
     year: '2026'
   cZ9jA9oAAAAJ:u5HHmVD_uO8C:
@@ -124,7 +128,7 @@ papers:
     title: 'SABRes: Atomic object reads for in-memory rack-scale computing'
     year: '2016'
   cZ9jA9oAAAAJ:ufrVoPGSRksC:
-    citations: 40
+    citations: 41
     title: 'PTEMagnet: Fine-grained physical memory reservation for faster page walks in public clouds'
     year: '2021'
   cZ9jA9oAAAAJ:zYLM7Y9cAGgC:
