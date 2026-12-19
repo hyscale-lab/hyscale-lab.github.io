@@ -36,4 +36,6 @@ Agent workloads are not isolated LLM requests. An agent repeatedly observes its 
 | Tool sandbox  | Docker                                                              |
 | Model service | DeepSeek, OpenAI-compatible servers such as vLLM, SGLang            |
 
+The [ARIES project page](https://hyscale-lab.github.io/aries/) summarises the design, the paper's findings and the production trace on one page.
+
 ARIES is built and maintained in collaboration with Amazon Web Services, Microsoft, AMD Singapore, Ant Group and NCSpeech. See the [roadmap](https://github.com/orgs/hyscale-lab/projects/7).

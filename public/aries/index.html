@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARIES | HyScale Lab</title>
+<meta name="description" content="ARIES: an open-source experimentation framework for agent serving systems from HyScale Lab. It records whole agent trajectories (model calls, harness decisions, tool execution) and ships a production trace from Ant Group.">
+<link rel="canonical" href="https://hyscale-lab.github.io/aries/">
+<link rel="icon" type="image/png" href="https://hyscale-lab.github.io/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ARIES | HyScale Lab">
+<meta property="og:description" content="An open-source experimentation framework for agent serving systems: whole agent trajectories, any harness, any sandbox, plus a production trace from Ant Group.">
+<meta property="og:url" content="https://hyscale-lab.github.io/aries/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same type and grid as the Video Intelligence page. Colour carries meaning everywhere:
+   --model marks model calls, --harness the agent harness, --tool tool execution in the sandbox. */
+:root{
+  --paper:#f3f4f7; --panel:#ffffff; --ink:#141a29; --muted:#5a6478; --line:#d6dae4;
+  --model:#5b3fd1; --harness:#c98a06; --tool:#0f8a6c;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0e1119; --panel:#161b27; --ink:#e9ecf3; --muted:#9aa3b5; --line:#272f40; --model:#9c86ff; --harness:#f0b83a; --tool:#3fcf9f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0e1119; --panel:#161b27; --ink:#e9ecf3; --muted:#9aa3b5; --line:#272f40; --model:#9c86ff; --harness:#f0b83a; --tool:#3fcf9f; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+@media (max-width:480px){.wrap{padding:0 16px}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;line-height:1.12}
+p{margin:0;max-width:65ch}
+a{color:var(--model);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--model);outline-offset:3px;border-radius:4px}
+.label{font:500 13px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.m{color:var(--model)} .h{color:var(--harness)} .t{color:var(--tool)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline;justify-content:space-between;padding:22px 24px}
+.mark{font:500 15px/1 var(--mono);color:var(--ink);text-decoration:none;white-space:nowrap}
+.mark i{font-style:normal;letter-spacing:-.12em;margin-right:.5em}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+.top nav a{font:400 14px/1 var(--mono);color:var(--muted);text-decoration:none;padding:4px 0}
+.top nav a:hover{color:var(--ink)}
+</style>
+<header class="wrap top">
+  <a class="mark" href="#top"><i><span class="m">&#9646;</span><span class="h">&#9646;</span><span class="t">&#9646;</span></i>aries</a>
+  <nav aria-label="Sections">
+    <a href="#idea">Idea</a><a href="#findings">Findings</a><a href="#stack">Stack</a><a href="#trace">Trace</a><a href="#start">Start</a><a href="#papers">Paper</a><a href="#people">People</a><a href="https://hyscale-lab.github.io/research/llm-agentic/">HyScale Lab &nearr;</a>
+  </nav>
+</header>
+
+<style>
+.hero{padding-top:40px;padding-bottom:64px}
+.hero h1{font-size:clamp(40px,7.2vw,88px);font-weight:800;line-height:.98;letter-spacing:-.025em;max-width:14ch;margin:14px 0 26px}
+.hero h1 em{font-style:normal;color:var(--tool)}
+.hero .lede{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:60ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 52px}
+.btn{font:500 15px/1 var(--mono);text-decoration:none;padding:13px 16px;border-radius:8px;border:1px solid var(--ink);color:var(--ink)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn:hover{border-color:var(--model);color:var(--model)}
+.btn.solid:hover{background:var(--model);color:var(--paper)}
+.trajbox{overflow-x:auto}
+.traj{display:block;width:100%;min-width:680px;height:auto}
+.traj .sm{fill:var(--model)} .traj .sh{fill:var(--harness)} .traj .st{fill:var(--tool)}
+.traj .sl{font:500 13px var(--mono);fill:var(--muted)}
+.trajcap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 36px;margin-top:18px;font-size:15px;color:var(--muted)}
+.trajcap b{font:500 14px var(--mono)}
+</style>
+<main id="top">
+<div class="wrap hero">
+  <div class="label">Open-source research infrastructure &middot; <a href="https://hyscale-lab.github.io/">HyScale Lab</a>, NTU Singapore, and collaborators</div>
+  <h1>An agent is not a model call. <em>Measure the whole task.</em></h1>
+  <p class="lede">An agent calls a model, runs a tool in a sandbox, reads the result and calls the model again, often hundreds of times for one task. Serving systems still count tokens per request. ARIES records the whole trajectory, so researchers can see where an agent&rsquo;s time, memory and money actually go.</p>
+  <div class="cta">
+    <a class="btn solid" href="https://github.com/hyscale-lab/ARIES">Code on GitHub</a>
+    <a class="btn" href="https://doi.org/10.1145/3828161.3857887">SoCC&rsquo;26 paper</a>
+    <a class="btn" href="https://github.com/hyscale-lab/ARIES/blob/main/docs/quick-start.md">Quick start</a>
+  </div>
+  <div class="trajbox"><svg class="traj" viewBox="-86 0 1151 104" role="img" aria-label="One agent task drawn as a timeline: model calls, short harness steps and tool calls take turns, and a few tool calls run far longer than any model call."><text class="sl" x="-12" y="16" text-anchor="end">model</text><text class="sl" x="-12" y="44" text-anchor="end">harness</text><text class="sl" x="-12" y="72" text-anchor="end">tool</text><rect class="sm" x="0" y="0" width="46" height="22" rx="3"/><rect class="sh" x="48" y="28" width="5" height="22" rx="3"/><rect class="st" x="55" y="56" width="14" height="22" rx="3"/><rect class="sm" x="71" y="0" width="40" height="22" rx="3"/><rect class="sh" x="113" y="28" width="4" height="22" rx="3"/><rect class="st" x="119" y="56" width="9" height="22" rx="3"/><rect class="sm" x="130" y="0" width="52" height="22" rx="3"/><rect class="sh" x="184" y="28" width="6" height="22" rx="3"/><rect class="st" x="192" y="56" width="118" height="22" rx="3"/><rect class="sm" x="312" y="0" width="38" height="22" rx="3"/><rect class="sh" x="352" y="28" width="4" height="22" rx="3"/><rect class="st" x="358" y="56" width="11" height="22" rx="3"/><rect class="sm" x="371" y="0" width="44" height="22" rx="3"/><rect class="sh" x="417" y="28" width="5" height="22" rx="3"/><rect class="st" x="424" y="56" width="26" height="22" rx="3"/><rect class="sm" x="452" y="0" width="50" height="22" rx="3"/><rect class="sh" x="504" y="28" width="6" height="22" rx="3"/><rect class="st" x="512" y="56" width="7" height="22" rx="3"/><rect class="sm" x="521" y="0" width="41" height="22" rx="3"/><rect class="sh" x="564" y="28" width="4" height="22" rx="3"/><rect class="st" x="570" y="56" width="64" height="22" rx="3"/><rect class="sm" x="636" y="0" width="47" height="22" rx="3"/><rect class="sh" x="685" y="28" width="5" height="22" rx="3"/><rect class="st" x="692" y="56" width="12" height="22" rx="3"/><rect class="sm" x="706" y="0" width="39" height="22" rx="3"/><rect class="sh" x="747" y="28" width="4" height="22" rx="3"/><rect class="st" x="753" y="56" width="182" height="22" rx="3"/><rect class="sm" x="937" y="0" width="45" height="22" rx="3"/><rect class="sh" x="984" y="28" width="5" height="22" rx="3"/><rect class="st" x="991" y="56" width="10" height="22" rx="3"/><rect class="sm" x="1003" y="0" width="58" height="22" rx="3"/><path d="M0 92 V98 H1061 V92" fill="none" stroke="var(--muted)" stroke-width="1"/></svg></div>
+  <div class="trajcap">
+    <div><b class="m">Model call.</b> What serving engines measure today: tokens in, tokens out.</div>
+    <div><b class="h">Harness.</b> The agent deciding what to do next with the model&rsquo;s answer.</div>
+    <div><b class="t">Tool.</b> Commands running in a sandbox. Usually short, sometimes far longer than any model call.</div>
+  </div>
+  <p class="note" style="margin-top:14px">One illustrative task. Lengths are drawn to show the pattern, not measured.</p>
+</div>
+
+<style>
+.idea .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 40px;margin-top:36px}
+.idea h3{font-size:22px;font-weight:700;margin:10px 0 10px}
+.idea .sig{font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.idea .plain{margin-top:40px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:none}
+.note{font-size:14.5px;color:var(--muted);line-height:1.55}
+.note b{color:var(--ink);font-weight:600}
+.roles{overflow-x:auto;margin-top:40px}
+.roles svg{display:block;width:100%;min-width:640px;height:auto}
+.roles .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.roles .tx{font:600 15px var(--body);fill:var(--ink)}
+.roles .sx{font:400 12.5px var(--mono);fill:var(--muted)}
+.roles .ar{stroke:var(--muted);stroke-width:1.5;fill:none}
+.roles .ah{fill:var(--muted)}
+</style>
+<section class="idea" id="idea"><div class="wrap">
+  <div class="label">Idea</div>
+  <h2>The trajectory is the unit of experiment</h2>
+  <div class="cols">
+    <div>
+      <div class="sig">Keep the task fixed</div>
+      <h3>Change the stack, not the question</h3>
+      <p>A task and its grader are specified apart from the harness, model backend, sandbox and telemetry you run it on. Swap any of them and the benchmark stays the same, so comparisons are fair.</p>
+    </div>
+    <div>
+      <div class="sig">Join the evidence</div>
+      <h3>One timeline across components</h3>
+      <p>Model, harness and sandbox each log on their own. ARIES carries one trajectory id across their boundaries and lines their events up with resource telemetry, so a stall can be traced to the step that caused it.</p>
+    </div>
+    <div>
+      <div class="sig">Make tools comparable</div>
+      <h3>One interface to any sandbox</h3>
+      <p>Tools change a persistent environment, and every sandbox exposes it differently. A narrow tool bridge gives the harness temporary access; adapters for Docker, Kubernetes and Apptainer handle the rest.</p>
+    </div>
+  </div>
+  <div class="roles"><svg viewBox="0 0 1000 220" role="img" aria-label="ARIES runner composes four roles per task: the benchmark prepares the sandbox and grades it, the harness runs the agent and calls the model service, and the tool bridge links the harness to the tool sandbox. A recorder collects events from all of them.">
+    <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L8 4 L0 8 Z" class="ah"/></marker></defs>
+    <rect class="bx" x="0" y="80" width="150" height="60" rx="10"/><text class="tx" x="75" y="107" text-anchor="middle">Runner</text><text class="sx" x="75" y="126" text-anchor="middle">task + exec spec</text>
+    <rect class="bx" x="230" y="0" width="180" height="60" rx="10"/><text class="tx" x="320" y="27" text-anchor="middle">Benchmark</text><text class="sx" x="320" y="46" text-anchor="middle">prepares, then grades</text>
+    <rect class="bx" x="230" y="160" width="180" height="60" rx="10" style="stroke:var(--harness)"/><text class="tx" x="320" y="187" text-anchor="middle">Agent harness</text><text class="sx" x="320" y="206" text-anchor="middle">OpenClaw, Hermes, Codex</text>
+    <rect class="bx" x="490" y="160" width="160" height="60" rx="10"/><text class="tx" x="570" y="187" text-anchor="middle">Tool bridge</text><text class="sx" x="570" y="206" text-anchor="middle">granted, then revoked</text>
+    <rect class="bx" x="730" y="160" width="270" height="60" rx="10" style="stroke:var(--tool)"/><text class="tx" x="865" y="187" text-anchor="middle">Tool sandbox</text><text class="sx" x="865" y="206" text-anchor="middle">Docker, Kubernetes, Apptainer</text>
+    <rect class="bx" x="490" y="0" width="160" height="60" rx="10" style="stroke:var(--model)"/><text class="tx" x="570" y="27" text-anchor="middle">Model service</text><text class="sx" x="570" y="46" text-anchor="middle">SGLang, vLLM, API</text>
+    <rect class="bx" x="730" y="0" width="270" height="60" rx="10" style="stroke-dasharray:5 4"/><text class="tx" x="865" y="27" text-anchor="middle">Recorder</text><text class="sx" x="865" y="46" text-anchor="middle">trajectory events + telemetry</text>
+    <path class="ar" d="M150 100 C190 100 190 30 226 30" marker-end="url(#a)"/>
+    <path class="ar" d="M150 120 C190 120 190 190 226 190" marker-end="url(#a)"/>
+    <path class="ar" d="M410 190 H486" marker-end="url(#a)"/>
+    <path class="ar" d="M650 190 H726" marker-end="url(#a)"/>
+    <path class="ar" d="M360 160 C360 110 520 110 540 64" marker-end="url(#a)"/>
+    <path class="ar" d="M410 30 C560 80 760 90 800 156" marker-end="url(#a)" style="stroke-dasharray:4 4"/>
+    <path class="ar" d="M650 30 H726" marker-end="url(#a)" style="stroke-dasharray:2 4"/>
+  </svg></div>
+  <p class="plain">The lifecycle fails closed. ARIES stops the harness and confirms the bridge is revoked before the grader&rsquo;s private material is exposed, so the agent can never see how it will be scored. Grading then follows each benchmark&rsquo;s own method.</p>
+</div></section>
+
+<style>
+.finds{display:grid;gap:22px;margin-top:36px}
+.find{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 44px}
+@media (max-width:820px){.find{grid-template-columns:1fr}}
+.find .k{font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.find h3{font-size:26px;font-weight:700;line-height:1.15;margin:10px 0 12px}
+.find dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:0;font-size:15px;align-self:start}
+.find dt,.find dd{padding:10px 0;border-top:1px solid var(--line);margin:0}
+.find dt{font:600 22px/1.2 var(--display);font-variant-numeric:tabular-nums;padding-right:18px;white-space:nowrap}
+.find dd{color:var(--muted);line-height:1.45}
+.f1 .k,.f1 dt{color:var(--tool)} .f2 .k,.f2 dt{color:var(--model)} .f3 .k,.f3 dt{color:var(--harness)}
+</style>
+<section id="findings"><div class="wrap">
+  <div class="label">What we found</div>
+  <h2>Three things token counts hide</h2>
+  <p class="note" style="margin-top:14px">From the SoCC&rsquo;26 paper: OpenHands, Hermes and OpenClaw on Terminal-Bench 2, SWE-Bench Pro and DeepResearch Bench, plus an eight-hour production trace from Ant Group.</p>
+  <div class="finds">
+    <article class="find f1">
+      <div><div class="k">Critical path</div><h3>Harness and tools matter as much as the model</h3><p>Faster decoding is not enough. Tool execution and harness work sit on the critical path between model calls, and tool calls have a long tail spanning several orders of magnitude.</p></div>
+      <dl>
+        <dt>up to 48%</dt><dd>of end-to-end task time spent in tool execution (Hermes, Terminal-Bench 2)</dd>
+        <dt>13&ndash;48%</dt><dd>tool share of task time across harnesses and benchmarks</dd>
+        <dt>up to 9%</dt><dd>spent in the harness itself; voice mode adds another 7.5&ndash;11.5%</dd>
+      </dl>
+    </article>
+    <article class="find f2">
+      <div><div class="k">Context</div><h3>More context stops paying off, but keeps costing</h3><p>Agent histories only grow. Up to a task-specific point that helps accuracy; past it, the extra context buys little while filling GPU memory and cutting how many requests a server can run at once.</p></div>
+      <dl>
+        <dt>4.4&times;</dt><dd>fewer requests resident at once in production: 176 conversational vs 40 agentic, same 25 GB budget</dd>
+        <dt>55 &rarr; 95%</dt><dd>task success once context overflows stop (OpenClaw, DeepResearch Bench, 160K window), then it plateaus</dd>
+        <dt>7.9 s</dt><dd>p95 queueing delay with 32 sessions: KV pool 97% full, median of only 22 running</dd>
+      </dl>
+    </article>
+    <article class="find f3">
+      <div><div class="k">Sandboxes</div><h3>Mostly idle, sharply bursty</h3><p>Sandboxes sit idle while the model thinks, then spike when a tool runs. Snapshotting them away between calls should save money, but today&rsquo;s snapshot-and-restore costs make that a false economy.</p></div>
+      <dl>
+        <dt>&gt;80%</dt><dd>of the time sandbox CPU is idle; memory is idle more than 50% of the time</dd>
+        <dt>4.9&times;</dt><dd>total cost when sandboxes are torn down after every tool call, despite 65% lower instance cost (AWS Lambda MicroVM pricing)</dd>
+        <dt>3&times;</dt><dd>cheaper than a persistent sandbox is possible in an ideal system</dd>
+      </dl>
+    </article>
+  </div>
+</div></section>
+
+<style>
+.tw{overflow-x:auto;margin-top:32px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:12px 18px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font:500 12.5px/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td:first-child{font-weight:600;white-space:nowrap}
+</style>
+<section id="stack"><div class="wrap">
+  <div class="label">What it runs today</div>
+  <h2>Swap any layer, keep the benchmark</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Role</th><th>Implementations</th></tr></thead>
+    <tbody>
+      <tr><td><span class="h">Agent harness</span></td><td>OpenClaw (text and realtime voice), Hermes (text and voice), Codex, DeepSeek Harness</td></tr>
+      <tr><td>Benchmark</td><td>Terminal-Bench 2, Deep Research Bench, SWE-bench Pro (731-task public split), SWE-Atlas QA, Toolathlon</td></tr>
+      <tr><td><span class="t">Tool sandbox</span></td><td>Docker, Kubernetes pods, Apptainer (for HPC hosts without Docker)</td></tr>
+      <tr><td>Tool bridge</td><td>One managed service per run: SSH with a per-harness dialect, or gRPC for Hermes</td></tr>
+      <tr><td><span class="m">Model service</span></td><td>DeepSeek API, OpenAI-compatible servers such as vLLM, external or ARIES-managed SGLang</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:16px">Up to date with the repository&rsquo;s <a href="https://github.com/hyscale-lab/ARIES/blob/main/docs/supported.md">supported implementations</a> as of December 2026. New harnesses and sandboxes plug in behind the same four roles.</p>
+</div></section>
+
+<style>
+.trace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;margin-top:32px;align-items:start}
+@media (max-width:820px){.trace{grid-template-columns:1fr}}
+.trace ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.trace li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.trace li b{font:500 14px var(--mono)}
+</style>
+<section id="trace"><div class="wrap">
+  <div class="label">Production trace</div>
+  <h2>Ant Group Agentic LLM Trace 2026</h2>
+  <div class="trace">
+    <p>Real agent traffic from Ant Group&rsquo;s production inference platform, July 2026: an OpenClaw-style harness on one side, open-weight LLM engines on the other. It ships with ARIES so experiments can be checked against what deployments actually see.</p>
+    <ul>
+      <li><b>Engine request logs.</b> Five pods over 24 hours each, plus a working-hours log from randomly sampled pods: cache hits, TTFT, TPOT, queue length, batch size, context and token lengths.</li>
+      <li><b>Harness metrics.</b> CPU and memory utilisation of 100 agent pods, every minute for 24 hours.</li>
+      <li><b>License.</b> CC BY 4.0. In the repository under <code>traces/</code>; fetch with <code>git lfs pull</code>. <a href="https://github.com/hyscale-lab/ARIES/blob/main/docs/ant-group-agent-LLM-trace.md">Schema and details</a>.</li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px 48px;margin-top:32px;align-items:start}
+@media (max-width:820px){.start{grid-template-columns:1fr}}
+.code{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.code pre{margin:0;padding:18px 20px;overflow-x:auto;font:400 14px/1.7 var(--mono)}
+.code .c{color:var(--muted)}
+.start ul{margin:14px 0 0;padding-left:20px;font-size:15.5px}
+.start li{margin:6px 0}
+</style>
+<section id="start"><div class="wrap">
+  <div class="label">Get started</div>
+  <h2>Run your first agent task</h2>
+  <div class="start">
+    <div>
+      <p>ARIES needs Linux, a local Docker Engine, Go, Git and Make, and access to a model service. The example below uses the DeepSeek API, which needs a key and may incur charges.</p>
+      <ul>
+        <li><a href="https://github.com/hyscale-lab/ARIES/blob/main/docs/quick-start.md">Quick start</a>: credentials, first run, SGLang instead of an API</li>
+        <li><a href="https://github.com/hyscale-lab/ARIES/tree/main/profiles/experiments">Paper profiles</a>: reproduce the SoCC&rsquo;26 runs</li>
+        <li><a href="https://github.com/orgs/hyscale-lab/projects/7">Roadmap</a> and <a href="https://github.com/hyscale-lab/ARIES/issues">issues</a></li>
+      </ul>
+    </div>
+    <div class="code"><pre><span class="c"># build the binaries and the tool-bridge image</span>
+git clone https://github.com/hyscale-lab/ARIES
+cd ARIES
+make bridge-image
+
+<span class="c"># OpenClaw on a Terminal-Bench 2 task, via DeepSeek</span>
+./bin/aries profiles/openclaw-tb2-fix-git-deepseek.json</pre></div>
+  </div>
+</div></section>
+
+<style>
+.bib{display:grid;gap:22px;margin-top:32px}
+.bibitem{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bibhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bibhead span{font-weight:600}
+.bibhead .acts{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.copy{font:500 13px var(--mono);background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+.copy:hover{border-color:var(--model);color:var(--model)}
+.bibitem pre{margin:0;padding:16px 18px;overflow-x:auto;font:400 13px/1.6 var(--mono);color:var(--muted)}
+</style>
+<section id="papers"><div class="wrap">
+  <div class="label">Paper</div>
+  <h2>Read and cite</h2>
+  <div class="bib">
+    <div class="bibitem">
+      <div class="bibhead"><span>Rethinking AI Cloud Infrastructure for Agentic Serving Systems with the Aries Experimentation Framework &middot; SoCC&rsquo;26</span><div class="acts"><a href="https://doi.org/10.1145/3828161.3857887">ACM</a><a href="https://arxiv.org/abs/2607.29069">arXiv</a><button class="copy" type="button" data-target="bib-aries">Copy BibTeX</button></div></div>
+<pre id="bib-aries">@inproceedings{park2026rethinkingaicloudinfrastructure,
+  title     = {Rethinking {AI} Cloud Infrastructure for Agentic Serving Systems with the {Aries} Experimentation Framework},
+  author    = {JooYoung Park and Leonid Kondrashov and Boxi Zhou and Hongrui Liu and Zonghao Liu and Chengzhi Lu and Riccardo Mancini and Esha Choukse and Haris Javaid and German Sviridov and Tao Peng and Chen Zhao and Marios Kogias and Luo Mai and Anastasia Avdeeva and Aleksei Gusev and Dmitrii Ustiugov},
+  booktitle = {Proceedings of the 2026 ACM Symposium on Cloud Computing Volume 2},
+  year      = {2026},
+  pages     = {526--533},
+  publisher = {ACM},
+  doi       = {10.1145/3828161.3857887}
+}</pre>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.people{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 32px}
+.people li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.people a{color:var(--ink)}
+.aff{font:400 12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.legend{margin-top:18px;font:400 13px var(--mono);color:var(--muted)}
+.partners{max-width:none;margin-top:40px;padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+footer{padding:36px 0 56px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer p{max-width:80ch}
+footer p+p{margin-top:10px}
+</style>
+<section id="people"><div class="wrap">
+  <div class="label">People</div>
+  <h2>Who built it</h2>
+  <ul class="people">
+    <li><span><a href="https://jooyoung.me/">JooYoung Park</a>*&dagger;</span><span class="aff">NTU</span></li>
+    <li><span><a href="https://leokondrashov.github.io">Leonid Kondrashov</a>*&dagger;</span><span class="aff">NTU</span></li>
+    <li><span>Boxi Zhou*</span><span class="aff">NTU</span></li>
+    <li><span><a href="https://www.linkedin.com/in/hongrui-liu-728136294/">Hongrui Liu</a>*</span><span class="aff">NTU</span></li>
+    <li><span>Zonghao Liu</span><span class="aff">NTU</span></li>
+    <li><span><a href="https://chengzhi-lu.github.io/">Chengzhi Lu</a>&dagger;</span><span class="aff">NTU</span></li>
+    <li><span>Riccardo Mancini</span><span class="aff">AWS</span></li>
+    <li><span>Esha Choukse</span><span class="aff">Microsoft</span></li>
+    <li><span>Haris Javaid</span><span class="aff">AMD</span></li>
+    <li><span>German Sviridov</span><span class="aff">AMD</span></li>
+    <li><span>Tao Peng</span><span class="aff">Ant Group</span></li>
+    <li><span>Chen Zhao</span><span class="aff">Ant Group</span></li>
+    <li><span>Marios Kogias</span><span class="aff">Imperial</span></li>
+    <li><span>Luo Mai</span><span class="aff">Edinburgh</span></li>
+    <li><span>Anastasia Avdeeva</span><span class="aff">NCSpeech</span></li>
+    <li><span>Aleksei Gusev</span><span class="aff">NCSpeech</span></li>
+    <li><span><a href="https://hyscale-lab.github.io/pi/">Dmitrii Ustiugov</a></span><span class="aff">NTU</span></li>
+  </ul>
+  <p class="legend">* co-first authors &nbsp; &dagger; maintainers</p>
+  <p class="partners">ARIES is built and maintained in collaboration with Amazon Web Services, Microsoft, AMD Singapore, Ant Group and NCSpeech. Questions and design proposals are welcome on the <a href="https://github.com/hyscale-lab/ARIES/issues">issue tracker</a>.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>A project of <a href="https://hyscale-lab.github.io/">HyScale Lab</a> at NTU Singapore, part of its <a href="https://hyscale-lab.github.io/research/llm-agentic/">LLM and agentic cloud systems</a> research. Code: <a href="https://github.com/hyscale-lab/ARIES">hyscale-lab/ARIES</a> (MIT). Trace: CC BY 4.0.</p>
+  <p>Numbers are as reported in the SoCC&rsquo;26 paper linked above. This research is supported by the Ministry of Education, Singapore (AcRF Tier 2, MOE-T2EP20124-0002) and Ant Group.</p>
+</div></footer>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=document.getElementById(b.dataset.target).textContent, old=b.textContent;
+    function done(ok){b.textContent=ok?'Copied':'Select the text to copy';setTimeout(function(){b.textContent=old},1800)}
+    try{navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
+  });
+});
+</script>
+</body>
+</html>
