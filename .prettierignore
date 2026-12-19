@@ -8,5 +8,6 @@ content/citations.yml
 content/papers.bib
 # Google Search Console verification file; must stay byte-for-byte as Google issued it
 public/google*.html
-# Standalone project showcase page, hand-written as one self-contained HTML file
+# Standalone project showcase pages, each hand-written as one self-contained HTML file
 public/aries/
+public/video-intelligence/
